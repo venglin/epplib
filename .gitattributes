@@ -1,0 +1,8 @@
+# Every file here is text and is stored with LF endings.
+#
+# The tree was originally committed with CRLF. That made any working copy
+# prepared elsewhere differ from the repository in every single line, so a
+# one-line change arrived as a full rewrite of the file and the real edit was
+# impossible to see in review. Normalising on commit keeps the history
+# readable whatever the checkout platform does.
+* text=auto eol=lf
