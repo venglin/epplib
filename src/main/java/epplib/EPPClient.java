@@ -252,7 +252,8 @@ public class EPPClient {
 
 	private int checkResponseCode(EppType response) throws EPPLibException {
 		int code = response.getResponse().getResult().get(0).getCode();
-		String message = response.getResponse().getResult().get(0).getMsg().getValue();
+		var msg = response.getResponse().getResult().get(0).getMsg();
+		String message = msg != null && msg.getValue() != null ? msg.getValue() : "";
 
         // The registry puts the actual reason for a refusal in
         // <extValue><reason>, e.g. "Host creation pending but it is not
@@ -273,12 +274,19 @@ public class EPPClient {
 
 		LOGGER.debug(String.format("reponse code = %d, msg = '%s', reasons = '%s'", code, message, reasons != null ? reasons.toString() : ""));
 
+		// The numeric code goes into the message, not just the debug log. The
+		// registry sometimes answers with an empty <msg>, and a refusal that
+		// reaches the operator as an empty string says nothing at all — while
+		// the code alone ("2200") identifies the problem immediately.
 		if (code >= 2000) {
-            if (reasons != null)
-			    throw new EPPLibException(message + ": " + reasons.toString());
-            else
-                throw new EPPLibException(message);
-        }
+			StringBuilder detail = new StringBuilder("EPP ").append(code);
+			if (!message.isEmpty())
+				detail.append(": ").append(message);
+			if (reasons != null)
+				detail.append(": ").append(reasons);
+
+			throw new EPPLibException(detail.toString());
+		}
 
 		return code;
 	}

@@ -50,8 +50,11 @@ try {
 ```
 
 Every call throws `EPPLibException` when the registry refuses it. The message
-carries both the general result message and the specific reason the registry
-gave in `<extValue><reason>`, which is usually the part worth reading.
+opens with the numeric EPP result code, then carries the general result message
+and the specific reason the registry gave in `<extValue><reason>`, which is
+usually the part worth reading. The code is always present, so a refusal stays
+identifiable even when the registry sends an empty `<msg>` and the rest of the
+message would be blank.
 
 A session can also be used to change the account password:
 
